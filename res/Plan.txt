@@ -1,0 +1,11 @@
+Collision detection logic:
+
+In each object class, I'll see, based on information provided to it from the Collision object, simulate a future move.
+
+The CollisionManager class will loop through all the objects list and see if their simulated future moves are legal or not and send in any and all information needed to each classes. Also will modify moves if the future simulated move was illegal
+
+In game loop
+
+object.simulateMove()
+CollisionManager
+object.move()
