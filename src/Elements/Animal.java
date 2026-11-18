@@ -13,22 +13,22 @@ public abstract class Animal extends GameObject {
     public abstract void look();
     public abstract void brain();
 
-    void setFutureX(int futureX)
+    public void setFutureX(int futureX)
     {
         this.futureX = futureX;
     }
 
-    void setFutureY(int futureY)
+    public void setFutureY(int futureY)
     {
         this.futureY = futureY;
     }
 
-    int getFutureX()
+    public int getFutureX()
     {
         return futureX;
     }
 
-    int getFutureY()
+    public int getFutureY()
     {
         return futureY;
     }

@@ -18,7 +18,7 @@ public class Window extends JFrame implements KeyListener, MouseListener {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
         this.add(new Starting_Screen(this));
-        setSize(Scene_Skel.SCREEN_WIDTH, Scene_Skel.SCREEN_HEIGHT);
+        setSize(Scene_Skel.SCREEN_WIDTH + (Scene_Skel.TILE_SIZE/2), Scene_Skel.SCREEN_HEIGHT + Scene_Skel.TILE_SIZE);
         setLocationRelativeTo(null);
         this.addKeyListener(this);
     }

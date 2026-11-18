@@ -3,29 +3,31 @@ package Elements;
 import java.util.ArrayList;
 
 public class CollisionManager {
-    
-    public void verify(GameObject object, ArrayList<GameObject> objects)
+
+    public void verify(GameObject subject, ArrayList<GameObject> objects)
     {
         for(GameObject temp: objects)
         {
-            if(object.getId()==ID.Player)
+            if(subject.getId()==ID.Player)
             {
-                if(((Blob)object).getFutureX()==temp.getX() && ((Blob)object).getFutureY()==temp.getY())
-                {
-                    if(temp.getId()==ID.Tree || temp.getId() == ID.Rock)
+                //Checks if future is colliding tree
+                if(temp.getId()==ID.Tree || temp.getId() == ID.Rock)
                     {
-                        ((Blob)object).setFutureX(object.getX());
-                        ((Blob)object).setFutureY(object.getY());
+                        ((Blob)subject).setFutureX(subject.getX());
+                        ((Blob)subject).setFutureY(subject.getY());
                     }
-                    else if(temp.getId()==ID.Enemy)
+
+                //Checks if future is colliding with enemy
+                else if(temp.getId()==ID.Enemy)
+                        subject.setHealth(subject.getHealth()-temp.getDamage());
+                
+                //Checks if future is colliding with fellow blob    
+                else if(temp.getId()==ID.Player && temp.isAlive==false)
                     {
-                        object.setHealth(object.getHealth()-temp.getDamage());
-                        object.setX(((Blob)object).getFutureX());
-                        object.setY(((Blob)object).getFutureY());
+                        temp.setAlive(true);
+                        temp.isActivatedNow = true;
                     }
-                }
             }
         }
-
     }
 }

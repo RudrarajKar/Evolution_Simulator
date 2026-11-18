@@ -6,17 +6,26 @@ import java.util.ArrayList;
 
 public abstract class GameObject {
 
+    public boolean isActivatedNow = false;
+
     int x, y, width, height, xspeed=0, yspeed=0, health, damage, hunger, energy;
-    int[][] attributes = new int[5][10]; // Nature of beings
+    int[][] attributes = new int[5][10]; // Nature of beings [attribute index][scale of attribute from 0-9 with 0 being least and 9 being most]
 
     /*
-        Types of attributes:
+        Types of attributes (and their index):
+
         Freakiness - 0 More freaky means will go to mate before food
         Eating - 1 More eating means will go to food before mate
         Discover - 2 More discover means will go to explore before anything else
         Collect - 3 More collect means will continue to collect food after full feast to bring to tribe
         Fight - 4 More fight means will try to fight predator, less fight means will try to run away from predator
-        Pick - 5 will pick and drop stuff (leading to creaation of weapons that can be carried) --> this is a bit advanced so probably won't use it right now
+        Growth Speed - 5 How fast each organism grows
+        Fruits bore - 6 (for trees) decides how many fruits each tree will give
+        
+
+        Pick - 7 will pick and drop stuff (leading to creaation of weapons that can be carried) --> this is a bit advanced so probably won't use it right now
+        
+
     */
     ID id;
     Image image;
@@ -40,13 +49,13 @@ public abstract class GameObject {
 
     public abstract void draw(Graphics g);
     public  abstract void update();
-    protected abstract void attributeAssigning();
+    protected abstract void attributeAssigning(int[][] attribute_parent_1, int[][] attribute_parent_2);
 
-    void setX(int x) {
+    public void setX(int x) {
         this.x = x;
     }   
 
-    void setY(int y) {
+    public void setY(int y) {
         this.y = y;
     }
 
@@ -100,11 +109,11 @@ public abstract class GameObject {
         return y;
     }
 
-    int getWidth() {
+    public int getWidth() {
         return width;
     }
 
-    int getHeight() {
+    public int getHeight() {
         return height;
     }
 
@@ -133,7 +142,7 @@ public abstract class GameObject {
         return energy;
     }
 
-    ID getId() {
+    public ID getId() {
         return id;
     }
 

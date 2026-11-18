@@ -1,15 +1,16 @@
 package Scenes;
 
-import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.Random;
 
 import javax.swing.ImageIcon;
 import javax.swing.Timer;
 
+import Elements.Animal;
 import Elements.Blob;
 import Elements.CollisionManager;
 import Elements.GameObject;
@@ -23,26 +24,55 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
 
     ArrayList<Image> player,enemy,tree,floor;
 
-    ArrayList<GameObject> objects, topLeft, topRight, bottomLeft, bottomRight;
-
+    ArrayList<GameObject>[][] objects;
     CollisionManager collisionManager = new CollisionManager();
 
+    @SuppressWarnings("unchecked")
     public Starting_Screen(Window w) {
 
         image_assigner();
 
-        objects = new ArrayList<GameObject>();
-        objects.add(new Blob(TILE_SIZE, TILE_SIZE, TILE_SIZE, TILE_SIZE, ID.Player, true, player));
+        objects = new ArrayList[24][16];
+        for(int i =0; i<objects.length; i++)
+        {
+            for(int j =0; j<objects[i].length; j++)
+            {
+                objects[i][j] = new ArrayList<GameObject>();
+            }
+        }
 
-        topLeft = new ArrayList<GameObject>();
-        topRight = new ArrayList<GameObject>();
-        bottomLeft = new ArrayList<GameObject>();
-        bottomRight = new ArrayList<GameObject>();
+        playerSpawn();
+
+        // topLeft = new ArrayList<GameObject>();
+        // topRight = new ArrayList<GameObject>();
+        // bottomLeft = new ArrayList<GameObject>();
+        // bottomRight = new ArrayList<GameObject>();
         
         this.w = w;
-        timer = new Timer((1000 / 60), this);
+        timer = new Timer(250, this);
         
         timer.start();
+    }
+
+    void playerSpawn()
+    {
+        Random rnd = new Random();
+        int chance = 0;
+        for(int i = 0; i < objects.length; i++)
+        {
+            for(int j = 0; j < objects[i].length; j++)
+            {
+                chance = rnd.nextInt(0,100);
+                System.out.println(chance);
+                //if (chance==69 && objects[i][j].size()==0)
+                if(chance==9)
+                {
+                    Blob temp = new Blob(i * TILE_SIZE, j * TILE_SIZE, TILE_SIZE, TILE_SIZE, ID.Player, true, player);
+                    objects[i][j].add(temp);
+                }
+            }
+        }
+
     }
 
     void image_assigner()
@@ -68,6 +98,7 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
 		tree.add(new ImageIcon(getClass().getClassLoader().getResource("tree/sprite_5.png")).getImage());
 
         floor.add(new ImageIcon(getClass().getClassLoader().getResource("Floor1.png")).getImage());
+        floor.add(new ImageIcon(getClass().getClassLoader().getResource("Floor2.png")).getImage());
 
     }
 
@@ -82,19 +113,17 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
         // g.setColor(Color.WHITE);
         // g.drawString("Welcome to the Starting Screen!", SCREEN_WIDTH / 2 - 100, TILE_SIZE * 2);
 
-        for(GameObject x: objects)
-        {
-            x.draw(g); //Draws all objects
 
-            //Breaks all objects into 4 partitions to reduce number of checks
-            if(x.getX()/TILE_SIZE <=12 && x.getY()/TILE_SIZE <= 12)
-                topLeft.add(x);
-            else if(x.getX()/TILE_SIZE >12 && x.getY()/TILE_SIZE <= 12)
-                topRight.add(x);
-            else if(x.getX()/TILE_SIZE <=12 && x.getY()/TILE_SIZE > 12)
-                bottomLeft.add(x);
-            else if(x.getX()/TILE_SIZE >12 && x.getY()/TILE_SIZE > 12)
-                bottomRight.add(x);
+        for(int i = 0; i<objects.length; i++)
+        {
+            for(int j=0; j<objects[i].length; j++)
+            {
+                for(GameObject x: objects[i][j])
+                {
+                    x.draw(g); //Draws all objects
+                }
+
+            }
         }
 
     }
@@ -103,26 +132,68 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
     {
         for (int wid = 0; wid < Math.round(SCREEN_WIDTH / TILE_SIZE); wid++) {
 			for (int h = 0; h < Math.round(SCREEN_HEIGHT / TILE_SIZE); h++) {
-					g.drawImage(floor.get(0),wid * TILE_SIZE, h * TILE_SIZE, TILE_SIZE, TILE_SIZE, null);
+                    if((wid+h)%2==0)
+					    g.drawImage(floor.get(0),wid * TILE_SIZE, h * TILE_SIZE, TILE_SIZE, TILE_SIZE, null);
+                    if((wid+h)%2!=0)
+					    g.drawImage(floor.get(1),wid * TILE_SIZE, h * TILE_SIZE, TILE_SIZE, TILE_SIZE, null);
 				}
 		}
     }
 
     void update()
     {
-        for(GameObject x: objects)
-        {
-            x.update();
 
-            if(x.getX()/TILE_SIZE <=12 && x.getY()/TILE_SIZE <= 12)
-                collisionManager.verify(x, topLeft);
-            else if(x.getX()/TILE_SIZE >12 && x.getY()/TILE_SIZE <= 12)
-                collisionManager.verify(x, topRight);
-            else if(x.getX()/TILE_SIZE <=12 && x.getY()/TILE_SIZE > 12)
-                collisionManager.verify(x, bottomLeft);
-            else if(x.getX()/TILE_SIZE >12 && x.getY()/TILE_SIZE > 12)
-                collisionManager.verify(x, bottomRight);
+        for(int i = 0; i<objects.length; i++)
+        {
+            for(int j=0; j<objects[i].length; j++)
+            {
+                for(GameObject x: objects[i][j])
+                {
+                    x.update();
+                }
+
+            }
         }
+
+        
+        for(int i = 0; i<objects.length; i++)
+        {
+            for(int j=0; j<objects[i].length; j++)
+            {
+                for(GameObject x: objects[i][j])
+                {
+                    if(x.getId()==ID.Player || x.getId()==ID.Enemy)
+                    { 
+                        if(((Animal) x).getFutureX()/TILE_SIZE>=0 &&((Animal) x).getFutureX()/TILE_SIZE<Scene_Skel.COLS && ((Animal) x).getFutureY()/TILE_SIZE>=0 &&((Animal) x).getFutureY()/TILE_SIZE<Scene_Skel.ROWS)
+                            collisionManager.verify(x, objects[((Animal) x).getFutureX()/TILE_SIZE][((Animal)x).getFutureY()/TILE_SIZE]);   
+                    }
+                }
+
+            }
+        }
+
+        for(int i = 0; i<objects.length; i++)
+        {
+            for(int j=0; j<objects[i].length; j++)
+            {
+                for(GameObject x: objects[i][j])
+                {
+                    //Checks if out of boundary of the screen
+                    if(0 > ((Blob)x).getFutureX() || ((Blob)x).getFutureX()+x.getWidth() > Scene_Skel.SCREEN_WIDTH)
+                    {    ((Blob)x).setFutureX((((Blob)x).getX()));
+                    }
+                    
+                    if(0 > ((Blob)x).getFutureY() || ((Blob)x).getFutureY()+x.getHeight()>Scene_Skel.HEIGHT)
+                    {    ((Blob)x).setFutureY(((Blob)x).getY());
+                    }    
+
+                    x.setX(((Blob)x).getFutureX());
+                    x.setY(((Blob)x).getFutureY());
+                }
+
+            }
+        }
+
     }
 
     @Override
