@@ -24,7 +24,7 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
 
     ArrayList<Image> player,enemy,tree,floor;
 
-    ArrayList<GameObject>[][] objects;
+    ArrayList<GameObject>[] objects; // first dimension contains tile number second dimension the list of objects;
     CollisionManager collisionManager = new CollisionManager();
 
     @SuppressWarnings("unchecked")
@@ -32,13 +32,10 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
 
         image_assigner();
 
-        objects = new ArrayList[24][16];
+        objects = new ArrayList[Scene_Skel.COLS*Scene_Skel.ROWS];
         for(int i =0; i<objects.length; i++)
         {
-            for(int j =0; j<objects[i].length; j++)
-            {
-                objects[i][j] = new ArrayList<GameObject>();
-            }
+            objects[i] = new ArrayList<GameObject>();
         }
 
         playerSpawn();
@@ -60,17 +57,14 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
         int chance = 0;
         for(int i = 0; i < objects.length; i++)
         {
-            for(int j = 0; j < objects[i].length; j++)
-            {
-                chance = rnd.nextInt(0,100);
-                System.out.println(chance);
+            chance = rnd.nextInt(0,100);
+                // System.out.println(chance);
                 //if (chance==69 && objects[i][j].size()==0)
-                if(chance==9)
+                if(chance==69)
                 {
-                    Blob temp = new Blob(i * TILE_SIZE, j * TILE_SIZE, TILE_SIZE, TILE_SIZE, ID.Player, true, player);
-                    objects[i][j].add(temp);
+                    Blob temp = new Blob(i%ROWS * TILE_SIZE, i/ROWS * TILE_SIZE, TILE_SIZE, TILE_SIZE, ID.Player, true, player,rnd.nextInt(TILE_SIZE, TILE_SIZE*3));
+                    objects[i].add(temp);
                 }
-            }
         }
 
     }
@@ -114,15 +108,17 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
         // g.drawString("Welcome to the Starting Screen!", SCREEN_WIDTH / 2 - 100, TILE_SIZE * 2);
 
 
-        for(int i = 0; i<objects.length; i++)
+        for(int i=0; i< objects.length; i++)
         {
-            for(int j=0; j<objects[i].length; j++)
+            for(GameObject x: objects[i])
             {
-                for(GameObject x: objects[i][j])
-                {
-                    x.draw(g); //Draws all objects
-                }
-
+                x.draw(g); //Draws all objects
+                    //tile number starts from zero! so 16*16 map will have 0->255!
+                    int num = (x.getX()+((x.getY()+1)*ROWS))/TILE_SIZE; //this equation is very important
+                    //System.out.print(x.getX()+" ; "+(x.getY()+1)+"; ");
+                    //to find tile number of mid point the equation will be:
+                    // num = ((x.getX()+x.getWidth())+(((x.getY()+x.getHeight())+1)*16))/TILE_SIZE
+                   // System.out.println("Tile Size: "+num);
             }
         }
 
@@ -143,54 +139,57 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
     void update()
     {
 
+        //Asks all objects to evaluate their wanted move
         for(int i = 0; i<objects.length; i++)
         {
-            for(int j=0; j<objects[i].length; j++)
-            {
-                for(GameObject x: objects[i][j])
-                {
-                    x.update();
-                }
 
+            for(GameObject x: objects[i])
+            {
+                x.update();
             }
         }
 
         
         for(int i = 0; i<objects.length; i++)
         {
-            for(int j=0; j<objects[i].length; j++)
+            for(GameObject x: objects[i])
             {
-                for(GameObject x: objects[i][j])
-                {
-                    if(x.getId()==ID.Player || x.getId()==ID.Enemy)
-                    { 
-                        if(((Animal) x).getFutureX()/TILE_SIZE>=0 &&((Animal) x).getFutureX()/TILE_SIZE<Scene_Skel.COLS && ((Animal) x).getFutureY()/TILE_SIZE>=0 &&((Animal) x).getFutureY()/TILE_SIZE<Scene_Skel.ROWS)
-                            collisionManager.verify(x, objects[((Animal) x).getFutureX()/TILE_SIZE][((Animal)x).getFutureY()/TILE_SIZE]);   
-                    }
-                }
+                if(x.getId()==ID.Player || x.getId()==ID.Enemy)
+                { 
+                    if(((Animal) x).getFutureX()/TILE_SIZE>=0 &&((Animal) x).getFutureX()/TILE_SIZE<Scene_Skel.COLS && ((Animal) x).getFutureY()/TILE_SIZE>=0 &&((Animal) x).getFutureY()/TILE_SIZE<Scene_Skel.ROWS)
+                    {
 
+                    }    //collisionManager.verify(x, objects[((Animal) x).getFutureX()/TILE_SIZE][((Animal)x).getFutureY()/TILE_SIZE]);   
+                }
+            }
+
+            for(GameObject x: objects[i])
+            {
+                if(x.getId()==ID.Player || x.getId()==ID.Enemy)
+                { 
+                    if(((Animal) x).getFutureX()/TILE_SIZE>=0 &&((Animal) x).getFutureX()/TILE_SIZE<Scene_Skel.COLS && ((Animal) x).getFutureY()/TILE_SIZE>=0 &&((Animal) x).getFutureY()/TILE_SIZE<Scene_Skel.ROWS)
+                     {
+
+                     }  // collisionManager.verify(x, objects[((Animal) x).getFutureX()/TILE_SIZE][((Animal)x).getFutureY()/TILE_SIZE]);   
+                }
             }
         }
 
         for(int i = 0; i<objects.length; i++)
         {
-            for(int j=0; j<objects[i].length; j++)
+            for(GameObject x: objects[i])
             {
-                for(GameObject x: objects[i][j])
-                {
-                    //Checks if out of boundary of the screen
-                    if(0 > ((Blob)x).getFutureX() || ((Blob)x).getFutureX()+x.getWidth() > Scene_Skel.SCREEN_WIDTH)
-                    {    ((Blob)x).setFutureX((((Blob)x).getX()));
-                    }
-                    
-                    if(0 > ((Blob)x).getFutureY() || ((Blob)x).getFutureY()+x.getHeight()>Scene_Skel.HEIGHT)
-                    {    ((Blob)x).setFutureY(((Blob)x).getY());
-                    }    
-
-                    x.setX(((Blob)x).getFutureX());
-                    x.setY(((Blob)x).getFutureY());
+                //Checks if out of boundary of the screen
+                if(0 > ((Blob)x).getFutureX() || ((Blob)x).getFutureX()+x.getWidth() > Scene_Skel.SCREEN_WIDTH)
+                {    ((Blob)x).setFutureX((((Blob)x).getX()));
                 }
+                
+                if(0 > ((Blob)x).getFutureY() || ((Blob)x).getFutureY()+x.getHeight()>Scene_Skel.HEIGHT)
+                {    ((Blob)x).setFutureY(((Blob)x).getY());
+                }    
 
+                x.setX(((Blob)x).getFutureX());
+                x.setY(((Blob)x).getFutureY());
             }
         }
 
