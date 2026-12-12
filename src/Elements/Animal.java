@@ -50,8 +50,8 @@ public abstract class Animal extends GameObject {
         return surroundings;
     }
 
-    public void setSurroundings(ArrayList<GameObject> surroundings) {
-        this.surroundings = surroundings;
+    public void addSurroundings(GameObject surrounding) {
+        surroundings.add(surrounding);
     }
 
 }

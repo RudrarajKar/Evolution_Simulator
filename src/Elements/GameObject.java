@@ -59,11 +59,11 @@ public abstract class GameObject {
         this.y = y;
     }
 
-    void setWidth(int width) {
+    public void setWidth(int width) {
         this.width = width;
     }
 
-    void setHeight(int height) {
+    public void setHeight(int height) {
         this.height = height;
     }
 

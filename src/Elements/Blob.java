@@ -14,6 +14,11 @@ public class Blob extends Animal{
 
     @Override
     public void look() {
+
+        if(getSurroundings()!=null)
+        {
+            System.out.println(getSurroundings().size());
+        }
     
     }
 
@@ -51,8 +56,6 @@ public class Blob extends Animal{
 
         if(isActivatedNow)
             isActivatedNow=false;
-
-        System.out.println(getLookRadius());
     }
 
     @Override

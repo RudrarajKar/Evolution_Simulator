@@ -10,7 +10,6 @@ import java.util.Random;
 import javax.swing.ImageIcon;
 import javax.swing.Timer;
 
-import Elements.Animal;
 import Elements.Blob;
 import Elements.CollisionManager;
 import Elements.GameObject;
@@ -19,12 +18,15 @@ import Elements.Scene_Skel;
 
 public class Starting_Screen extends Scene_Skel implements ActionListener {
 
+    //tile number goes from 0, so a 16*16 map goes from 0->255
+    // int num = (x.getX()+((x.getY()+1)*ROWS))/TILE_SIZE; -> this equation is very important
+    
     Window w;
     Timer timer;
 
     ArrayList<Image> player,enemy,tree,floor;
 
-    ArrayList<GameObject>[] objects; // first dimension contains tile number second dimension the list of objects;
+    ArrayList<GameObject>[] objects; // first dimension contains tile number
     CollisionManager collisionManager = new CollisionManager();
 
     @SuppressWarnings("unchecked")
@@ -33,17 +35,13 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
         image_assigner();
 
         objects = new ArrayList[Scene_Skel.COLS*Scene_Skel.ROWS];
+        
         for(int i =0; i<objects.length; i++)
         {
             objects[i] = new ArrayList<GameObject>();
         }
 
         playerSpawn();
-
-        // topLeft = new ArrayList<GameObject>();
-        // topRight = new ArrayList<GameObject>();
-        // bottomLeft = new ArrayList<GameObject>();
-        // bottomRight = new ArrayList<GameObject>();
         
         this.w = w;
         timer = new Timer(250, this);
@@ -58,13 +56,11 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
         for(int i = 0; i < objects.length; i++)
         {
             chance = rnd.nextInt(0,100);
-                // System.out.println(chance);
-                //if (chance==69 && objects[i][j].size()==0)
-                if(chance==69)
-                {
-                    Blob temp = new Blob(i%ROWS * TILE_SIZE, i/ROWS * TILE_SIZE, TILE_SIZE, TILE_SIZE, ID.Player, true, player,rnd.nextInt(TILE_SIZE, TILE_SIZE*3));
-                    objects[i].add(temp);
-                }
+            if(chance==69)
+            {
+                Blob temp = new Blob(i%ROWS * TILE_SIZE, i/ROWS * TILE_SIZE, TILE_SIZE, TILE_SIZE, ID.Player, true, player,rnd.nextInt(TILE_SIZE, TILE_SIZE*3));
+                objects[i].add(temp);
+            }
         }
 
     }
@@ -100,25 +96,11 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
 
         floor_drawer(g);
 
-        // g.setColor(Color.GREEN);
-        // g.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-
-
-        // g.setColor(Color.WHITE);
-        // g.drawString("Welcome to the Starting Screen!", SCREEN_WIDTH / 2 - 100, TILE_SIZE * 2);
-
-
         for(int i=0; i< objects.length; i++)
         {
             for(GameObject x: objects[i])
             {
                 x.draw(g); //Draws all objects
-                    //tile number starts from zero! so 16*16 map will have 0->255!
-                    int num = (x.getX()+((x.getY()+1)*ROWS))/TILE_SIZE; //this equation is very important
-                    //System.out.print(x.getX()+" ; "+(x.getY()+1)+"; ");
-                    //to find tile number of mid point the equation will be:
-                    // num = ((x.getX()+x.getWidth())+(((x.getY()+x.getHeight())+1)*16))/TILE_SIZE
-                   // System.out.println("Tile Size: "+num);
             }
         }
 
@@ -138,43 +120,70 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
 
     void update()
     {
+        //Here we will gather all the surroundings for each obj based on its radius and pack them to send 
+        //to each obj so that they can decide how and where to move.
+        for(int i = 0; i<objects.length; i++)
+        {
+            for(GameObject x: objects[i])
+            {
+                if(x.getId()==ID.Player)
+                {
+                    int objRow = i/ROWS;
+                    int objCol = i%COLS;
+
+                    int offset = ((Blob)x).getLookRadius()/TILE_SIZE;
+
+                    System.out.print("Start: ");
+                    for(int j = -offset; j<=offset;j++)
+                    {
+                        for(int k = -offset; k<=offset; k++)
+                        {
+                            int targetRow = objRow-j, targetCol = objCol-k;
+
+                            if(targetCol==objCol && targetRow==objRow)
+                                continue;
+                            else if(targetCol>=COLS || targetCol < 0 || targetRow>=ROWS || targetRow<0)
+                                continue;
+                            else
+                            {
+                                int targetTile = targetRow*ROWS+targetCol;
+                                if(objects[targetTile].size()>0)
+                                {
+                                    /*
+                                    add another boolean in animal class named "collided" if an object in tile a (i.e.
+                                    object currently in focus of the loop let's call it alpha) has already
+                                    collided with an object in tile b here then during 
+                                    an object's (that is in tile b) turn during this loop it will again collide with alpha causing 
+                                    things to be updated twice. Instead making it such that if alpha is found here to 
+                                    surround with objects in tile b then send list of objs in tile b as part of list of surrounding
+                                    objects to alpha and send alpha to all the objects in tile b as part of their surrounding
+                                    and then flip a boolean in some way that makes sure that objects in tile b aren't measured again 
+                                    and again
+                                    */
+                                    System.out.print("("+targetTile+") ");
+                                }
+                                
+                            }
+                        }
+                    }
+                    System.out.println(" End");
+                    // System.out.println(objRow+";"+objCol+";"+offset);
+                }
+            }
+        }
 
         //Asks all objects to evaluate their wanted move
         for(int i = 0; i<objects.length; i++)
         {
-
             for(GameObject x: objects[i])
             {
                 x.update();
             }
         }
 
-        
-        for(int i = 0; i<objects.length; i++)
-        {
-            for(GameObject x: objects[i])
-            {
-                if(x.getId()==ID.Player || x.getId()==ID.Enemy)
-                { 
-                    if(((Animal) x).getFutureX()/TILE_SIZE>=0 &&((Animal) x).getFutureX()/TILE_SIZE<Scene_Skel.COLS && ((Animal) x).getFutureY()/TILE_SIZE>=0 &&((Animal) x).getFutureY()/TILE_SIZE<Scene_Skel.ROWS)
-                    {
+        //here we will verify the obj's wanted future move for if they are colliding with others
 
-                    }    //collisionManager.verify(x, objects[((Animal) x).getFutureX()/TILE_SIZE][((Animal)x).getFutureY()/TILE_SIZE]);   
-                }
-            }
-
-            for(GameObject x: objects[i])
-            {
-                if(x.getId()==ID.Player || x.getId()==ID.Enemy)
-                { 
-                    if(((Animal) x).getFutureX()/TILE_SIZE>=0 &&((Animal) x).getFutureX()/TILE_SIZE<Scene_Skel.COLS && ((Animal) x).getFutureY()/TILE_SIZE>=0 &&((Animal) x).getFutureY()/TILE_SIZE<Scene_Skel.ROWS)
-                     {
-
-                     }  // collisionManager.verify(x, objects[((Animal) x).getFutureX()/TILE_SIZE][((Animal)x).getFutureY()/TILE_SIZE]);   
-                }
-            }
-        }
-
+        //here we are checking if it goes outside the map
         for(int i = 0; i<objects.length; i++)
         {
             for(GameObject x: objects[i])
@@ -193,6 +202,36 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
             }
         }
 
+        //updating the "objects" arraylist so that it reflects the actual pos of objs
+        updateObjectMap();
+
+    }
+
+    void updateObjectMap()
+    {
+        //GameObject containing arraylist ko update karate huye:
+
+        //Firstly holding the current one in a temp one;
+        ArrayList<GameObject>[] tempHold = new ArrayList[Scene_Skel.ROWS*Scene_Skel.COLS];
+        for(int i = 0; i<objects.length;i++)
+        {
+            tempHold[i] = new ArrayList<GameObject>();
+            for(GameObject x: objects[i])
+            {
+                tempHold[i].add(x);
+            }
+            objects[i].clear();
+        }
+
+        //Secondly adding the objects to their new places in the objects arraylist
+        for(int i=0; i<tempHold.length; i++)
+        {
+            for(GameObject x: tempHold[i])
+            {
+                objects[(x.getX()+((x.getY()+1)*ROWS))/TILE_SIZE].add(x);
+            }
+            tempHold[i].clear();
+        }
     }
 
     @Override
@@ -201,6 +240,5 @@ public class Starting_Screen extends Scene_Skel implements ActionListener {
         update();
         repaint();   
     }
-
     
 }
